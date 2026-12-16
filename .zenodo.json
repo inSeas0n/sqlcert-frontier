@@ -1,0 +1,37 @@
+{
+  "title": "SQLCert: Proof-Carrying U-Expression SQL Equivalence, Grain-Aware Fan-Out Guard & Verified Rewrite Compiler",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "description": "SQLCert unifies bag-semiring U-expression SQL equivalence, Kleene 3-valued logic, grain-aware join fan-out algebra and automatic semi-join/pre-aggregation repair, and contextual EqSat-AI rewriting under a 5-module Pure-Init Lean 4.37.0 proof tower verified 4-way bit-for-bit against a zero-dependency C++20/AVX-512F DLL, Pure-Python reference engine, and live SQLite execution. Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "keywords": [
+    "SQL equivalence",
+    "U-expressions",
+    "grain-aware fan-out guard",
+    "equality saturation",
+    "Lean 4",
+    "Z3",
+    "AVX-512",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/sqlcert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

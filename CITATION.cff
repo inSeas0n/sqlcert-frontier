@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use SQLCert, its Pure-Init Lean 4.37.0 proofs, or golden verification vectors, please cite this release."
+title: "SQLCert: Proof-Carrying U-Expression SQL Equivalence, Grain-Aware Fan-Out Guard & Verified Rewrite Compiler"
+version: "1.0.0"
+date-released: "2026-12-16"
+type: software
+license:
+  - MIT
+  - CC0-1.0
+repository-code: "https://github.com/inSeas0n/sqlcert-frontier"
+url: "https://jordanendres.com"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+keywords:
+  - "SQL equivalence"
+  - "U-expressions"
+  - "grain-aware fan-out guard"
+  - "equality saturation"
+  - "Lean 4"
+  - "Z3"
+  - "AVX-512"
+  - "formal verification"
+abstract: >-
+  SQLCert unifies bag-semiring U-expression SQL equivalence, Kleene 3-valued logic,
+  grain-aware join fan-out algebra and automatic semi-join/pre-aggregation repair,
+  and contextual EqSat-AI rewriting under a 5-module Pure-Init Lean 4.37.0 proof tower
+  verified 4-way bit-for-bit against a zero-dependency C++20/AVX-512F DLL, Pure-Python
+  reference engine, and live SQLite execution.

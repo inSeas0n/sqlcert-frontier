@@ -1,0 +1,25 @@
+name = "sqlcert"
+version = "1.0.0"
+defaultTargets = ["UExprCore", "GrainFanoutAlgebra", "NullAndJoinRewrites", "EqSatAIAndAggOrder", "InhabitationAndRefinement"]
+
+moreLeanArgs = [
+  "-DwarningAsError=true",
+  "-Dwarn.sorry=true",
+  "-Dlinter.unusedSimpArgs=true",
+  "-Dlinter.unusedVariables=true",
+]
+
+[[lean_lib]]
+name = "UExprCore"
+
+[[lean_lib]]
+name = "GrainFanoutAlgebra"
+
+[[lean_lib]]
+name = "NullAndJoinRewrites"
+
+[[lean_lib]]
+name = "EqSatAIAndAggOrder"
+
+[[lean_lib]]
+name = "InhabitationAndRefinement"
