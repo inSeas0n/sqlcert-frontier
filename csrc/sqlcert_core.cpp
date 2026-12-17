@@ -36,7 +36,9 @@
 namespace {
 
 static int32_t detect_avx512f_runtime() noexcept {
-#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#if !defined(__AVX512F__)
+    return 0;
+#elif defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
     int cpu_info[4] = {0, 0, 0, 0};
     __cpuid(cpu_info, 0);
     if (cpu_info[0] < 7) {
