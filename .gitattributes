@@ -21,3 +21,7 @@ lean-toolchain text eol=lf
 *.so binary
 *.dylib binary
 *.png binary
+*.tex text eol=lf
+*.sty text eol=lf
+*.svg text eol=lf
+*.pdf binary

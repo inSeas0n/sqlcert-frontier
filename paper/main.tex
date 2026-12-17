@@ -1,0 +1,356 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{RELATIONAL VERIFICATION \& PROOF-CARRYING SQL}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{80 Lean~4.37.0 Thms $\cdot$ 10 Neg.\ Controls $\cdot$ 29/29 Z3}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{1.94 B rows/s AVX-512 (219.3$\times$) $\cdot$ 0.0\% Post-Repair Drift}
+\jdRunningTitle{SQLCert: U-Expression Equivalence, Grain Fan-Out Guard \& EqSat-AI}
+\jdRepo{https://github.com/inSeas0n/sqlcert-frontier}{github.com/inSeas0n/sqlcert-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25314311}{10.5281/zenodo.25314311}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{SQLCert: Proof-Carrying Bag-Semiring U-Expression SQL Equivalence, Grain-Aware Join Fan-Out Algebra, and Contextual EqSat-AI Certification}
+\jdSummary{Both human analysts and Text-to-SQL language-model agents routinely emit syntactically valid SQL queries that silently corrupt analytical aggregates by $2\times$--$5\times$ or break under Kleene three-valued \texttt{NULL} logic: 1-to-many and many-to-many joins inflate \texttt{SUM}/\texttt{COUNT} across mismatched grains (\texttt{BUG1}); strict \texttt{WHERE} predicates pushed onto nullable \texttt{LEFT JOIN} columns drop unmatched rows (\texttt{BUG2}); \texttt{NOT IN} subqueries poison results on a single \texttt{NULL} (\texttt{BUG3}); dropping \texttt{DISTINCT} without a superkey corrupts bag multiplicities (\texttt{BUG4}); and unweighted \texttt{AVG(AVG)} rewrites drift across unequal partition sizes (\texttt{BUG5}). Here we introduce \textbf{SQLCert} (\texttt{v1.0.0}), a strictly CPU-only (\texttt{0~B} GPU) formal verification engine and drop-in SQL middleware unifying bag-semiring U-expression SQL equivalence, grain-aware join fan-out algebra with certified automatic semi-join and pre-aggregation repair, and contextual equality saturation as abstract interpretation (\texttt{EqSat-AI}). A five-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{80/80} audited theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{10/10} failing negative controls) paired with \texttt{29/29} Z3 symbolic laws and witnesses establishes exact 4-way semantic-fidelity parity (\texttt{35/35} bit-exact golden vectors across Lean~4.37.0, a zero-dependency C++20/\texttt{AVX-512F} DLL, a pure-Python mirror, and live \texttt{sqlite3}). Across three sealed benchmark cohorts on AMD Ryzen~7 9800X3D, \textbf{SQLCert} passes \texttt{24/24} \texttt{SQLution}/\texttt{VeriEQL} equivalence pairs (\texttt{12} proved equivalent, \texttt{12} confirmed live-\texttt{sqlite3} counterexamples), detects \texttt{7/7} \texttt{GrainTraps} ($2.00\times$--$2.86\times$ inflation) and a live read-only SQLite \texttt{5.00$\times$} fan-out trap while repairing every query to exact \textbf{0.0\% distortion} (\texttt{3/3} safe controls, \texttt{0} false positives), evaluates batch 3VL and fan-out kernels over \texttt{262,144} rows in $0.1348\,\mathrm{ms}$ (\textbf{1.94~B rows/s}, \textbf{$219.26\times$} vs.\ Python, \textbf{$2.09\times$} vs.\ scalar C++20, \texttt{0}-bit drift), and blocks \texttt{12/12} adversarial red-team attacks across both \texttt{wrap\_connection} and MCP JSON-RPC~2.0.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_sqlcert_hybrid.pdf}
+  \jdcaptiontwo{Bag-semiring U-expression architecture, GrainTraps fan-out elimination, and C++20/AVX-512F batch throughput.}{\textbf{a}, Nano Banana~3 studio plate of symmetrical relational join trees converging on an emerald certification prism flowing into the three-stage \textbf{SQLCert} pipeline: bag-semiring U-expressions and Kleene 3-valued logic (\texttt{SC1}--\texttt{SC5}, contextual \texttt{EqSat-AI} traces, \texttt{24/24} \texttt{SQLution}/\texttt{VeriEQL} pairs); grain-aware fan-out detection, automatic \texttt{SC2} semi-join/pre-aggregation repair (\texttt{7/7} \texttt{GrainTraps} + \texttt{5.0$\times$} live SQLite trap $\to$ \texttt{0.0\%} distortion), and C++20/\texttt{AVX-512F} batch kernels (\texttt{1.94~B rows/s}); and an 80-theorem Pure-\texttt{Init} Lean~4.37.0 tower verified 4-way bit-exact (\texttt{35/35} golden vectors, \texttt{29/29} Z3 checks, \texttt{12/12} red-team blocks). \textbf{b}, Cohort~B aggregate inflation ratios across all 7 \texttt{GrainTraps} ($2.00\times$--$2.86\times$) and the live read-only SQLite ledger audit (\texttt{5.00$\times$} on both \texttt{COUNT} and \texttt{SUM}): \textbf{SQLCert}'s certified \texttt{SC2} squash rewrites restore every single query to exact $1.00\times$ (\texttt{0.0\%} post-repair distortion) with \texttt{0} false positives on \texttt{3/3} safe controls. \textbf{c}, Cohort~B batch 3VL + fan-out throughput over \texttt{262,144} rows (9-repeat median, \texttt{0}-bit 3-way drift): \texttt{AVX-512F} reaches \texttt{1,945~M rows/s} ($0.1348\,\mathrm{ms}$), outperforming C++20 scalar (\texttt{930~M rows/s}, $2.09\times$) and pure Python (\texttt{8.9~M rows/s}, $219.3\times$).}
+  \label{fig:sqlcert_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Silent Aggregate Corruption and 3VL Bugs in SQL Systems}
+\label{sec:intro}
+% ============================================================================
+
+SQL's combination of bag (multiset) semantics, Kleene three-valued \texttt{NULL} logic (\texttt{False}, \texttt{True}, \texttt{Unknown}), and implicit join cardinality makes subtle semantic bugs extraordinarily difficult to catch via syntax checking or sample-row unit tests. As Text-to-SQL language-model agents and automated query optimizers increasingly rewrite production analytics queries, five classical failure classes account for the vast majority of silent data corruption:
+
+\begin{enumerate}
+  \item \textbf{Join fan-out aggregate inflation (\texttt{BUG1}):} Joining a measure relation $R$ (e.g., \texttt{orders}) to a 1-to-many or many-to-many dimension relation $S$ (e.g., \texttt{lineitems} or a snowflake 2-hop chain) multiplies every row $t_R$ by its key multiplicity $\mu_S(t_R.j) \ge 2$, silently inflating \texttt{SUM} and \texttt{COUNT} by $2\times$--$5\times$ or more \cite{mahran2026graintraps}.
+  \item \textbf{Strict \texttt{WHERE} pushdown across \texttt{LEFT JOIN} (\texttt{BUG2}):} Pushing a strict predicate on a right-side column into a \texttt{WHERE} clause turns unmatched \texttt{NULL}-padded rows into \texttt{Unknown} (filtered out), collapsing a \texttt{LEFT JOIN} into an \texttt{INNER JOIN}.
+  \item \textbf{\texttt{NOT IN} \texttt{NULL} poisoning (\texttt{BUG3}):} Rewriting \texttt{x NOT IN (SELECT y FROM S)} to \texttt{NOT EXISTS} is unsound whenever either \texttt{x} or any row \texttt{S.y} can be \texttt{NULL}, because \texttt{NOT IN} evaluates to \texttt{Unknown} (returning zero rows) upon encountering a single \texttt{NULL} in $S$.
+  \item \textbf{Unsound \texttt{DISTINCT} elimination (\texttt{BUG4}) and \texttt{COUNT(*)} substitution:} Dropping \texttt{DISTINCT} without a certified superkey constraint destroys bag multiplicity semantics, while rewriting \texttt{COUNT(*)} to \texttt{COUNT(col)} silently drops \texttt{NULL} rows.
+  \item \textbf{Unweighted \texttt{AVG(AVG)} drift (\texttt{BUG5}) and ambiguous \texttt{ORDER BY ... LIMIT}:} Averaging per-partition averages drifts whenever partition cardinalities differ unless decomposed via exact $(\mathrm{SUM}, \mathrm{COUNT})$ pairs, and \texttt{ORDER BY k LIMIT m} lacks deterministic semantics without a unique tie-breaking key.
+\end{enumerate}
+
+\textbf{SQLCert} (\texttt{v1.0.0}) unifies formal bag-semiring U-expression SQL equivalence \cite{chu2017hottsql,ding2026sqlution}, grain-aware fan-out algebra and certified auto-repair \cite{mahran2026graintraps}, and contextual equality saturation as abstract interpretation (\texttt{EqSat-AI} \cite{arbore2026eqsatai}) inside a strictly CPU-only (\texttt{0~B} GPU) proof-carrying architecture (Fig.~\ref{fig:sqlcert_hero} and Fig.~\ref{fig:sqlcert_arch}):
+\begin{itemize}
+  \item \textbf{Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Z3 Symbolic Laws:} Five standalone \texttt{Init}-only Lean~4.37.0 modules (\texttt{80/80} audited theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{native\_decide}, \texttt{0}~\texttt{Classical.choice}), \texttt{10/10} failing negative controls (\texttt{rc=1}), and \texttt{29/29} Z3 symbolic laws and witnesses (\texttt{SC1}--\texttt{SC8}, \texttt{BUG1}--\texttt{BUG5}).
+  \item \textbf{4-Way Semantic-Fidelity Parity (\texttt{SCI = $\infty$} Closure):} \texttt{35/35} Lean-emitted golden vectors verified bit-for-bit across Lean~4.37.0, a zero-dependency C++20/\texttt{AVX-512F} DLL, a pure-Python mirror, and live \texttt{sqlite3} execution (\texttt{0} mismatches).
+  \item \textbf{Certified Auto-Repair, \texttt{1.94~B rows/s} SIMD \& Dual-Surface Guard:} \texttt{24/24} \texttt{SQLution}/\texttt{VeriEQL} pairs, \texttt{7/7} \texttt{GrainTraps} + \texttt{5.00$\times$} live SQLite trap repaired to exact \texttt{0.0\%} distortion (\texttt{3/3} safe controls, \texttt{0} FP), \texttt{1.94~B rows/s} (\texttt{219.26$\times$} vs.\ Python), and \texttt{12/12} red-team attacks blocked across both \texttt{wrap\_connection} and \texttt{SQLCertMCPServer}.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.55cm, align=center, inner sep=5.5pt] (sql) at (0, 0)
+    {\sffamily\footnotesize\bfseries SQL Query / Pair\\[-1pt]\scriptsize Schema Keys \& \texttt{NOT NULL}\\[-1pt]\scriptsize Bag U-Expression AST};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.45cm, align=center, inner sep=5.5pt] (an) at (4.0, 0)
+    {\sffamily\footnotesize\bfseries Fan-Out \& EqSat-AI\\[-1pt]\scriptsize Grain Mult.\ $\mu_S(k)$ \& 2-Hop\\[-1pt]\scriptsize Contextual Abstract Facts\\[-1pt]\scriptsize Bounded Z3 Equiv.\ + CEX};
+
+  \node[draw=GRGreen, fill=AGGreenSoft, rounded corners=3pt, text width=4.05cm, align=center, inner sep=6pt] (eng) at (8.75, 0)
+    {\sffamily\footnotesize\bfseries\color{AGGreenInk} Certified Repair \& AVX-512 Core\\[-1pt]\scriptsize\color{GRBody} \texttt{SC2} Semi-Join / Pre-Agg Squash\\[-1pt]\scriptsize\color{GRBody} SHA-256 \texttt{ProofDAG} \& \texttt{EquivCert}\\[-1pt]\scriptsize\color{GRBody} 3VL + Fan-Out SIMD (1.94 B rows/s)};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.05cm, align=center, inner sep=5pt] (shim) at (13.25, 0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} \texttt{wrap\_connection} Shim\\[-1pt]\scriptsize\color{GRBody} \texttt{mode="block"} / \texttt{"repair"}\\[-1pt]\scriptsize\color{GRBody} 1-Line \texttt{sqlite3} Guard};
+
+  \node[draw=GRBlueDeep, fill=white, rounded corners=3pt, text width=3.05cm, align=center, inner sep=5pt] (mcp) at (13.25, -0.85)
+    {\sffamily\footnotesize\bfseries\color{GRBlueDeep} MCP JSON-RPC 2.0\\[-1pt]\scriptsize\color{GRBody} \texttt{SQLCertMCPServer}\\[-1pt]\scriptsize\color{GRBody} 12/12 Red-Team Blocked};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=4.55cm, align=center, inner sep=5pt] (lean) at (4.95, -2.35)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 Tower (5 Modules)\\[-1pt]\scriptsize 80 Audited Thms (0~Mathlib, 0 \texttt{Classical.choice})\\[-1pt]\scriptsize 10/10 Neg.\ Controls (\texttt{rc=1}) $\cdot$ 29/29 Z3};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.15cm, align=center, inner sep=5pt] (par) at (10.7, -2.35)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} 4-Way Semantic-Fidelity Parity\\[-1pt]\scriptsize\color{GRBody} Lean $\leftrightarrow$ AVX-512 $\leftrightarrow$ Py $\leftrightarrow$ Live \texttt{sqlite3}\\[-1pt]\scriptsize\color{GRBody} 35/35 Bit-Exact Golden Vectors};
+
+  \draw[->, color=GRInk] (sql.east) -- (an.west);
+  \draw[->, color=GRInk] (an.east) -- (eng.west);
+  \draw[->, color=AGVioletInk] (eng.east) -- (11.2, 0) -- (11.2, 0.85) -- (shim.west);
+  \draw[->, color=GRBlueDeep] (eng.east) -- (11.2, 0) -- (11.2, -0.85) -- (mcp.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (4.95, -1.35) -- (7.85, -1.35) -- (7.85, -0.95);
+  \draw[<->, dashed, color=AGGoldInk] (par.north) -- (10.7, -1.35) -- (9.5, -1.35) -- (9.5, -0.95);
+\end{tikzpicture}}
+\caption{End-to-end architecture of \textbf{SQLCert} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Queries and schemas parse into bag-semiring U-expressions analyzed for grain multiplicity, 3VL safety, and contextual \texttt{EqSat-AI} abstract facts. Certified rewrites emit SHA-256-sealed \texttt{ProofDAG} and \texttt{EquivCert} objects enforced fail-closed across both 1-line \texttt{wrap\_connection} \texttt{sqlite3} middleware and \texttt{SQLCertMCPServer}, verified 4-way against Lean~4.37.0.}
+\label{fig:sqlcert_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Formal Theory: Pure-Init Lean 4.37.0 Proof Tower (SC1--SC5)}
+\label{sec:theory}
+% ============================================================================
+
+SQLCert's formal core spans five standalone Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{UExpr\allowbreak Core.lean}, \texttt{Grain\allowbreak Fanout\allowbreak Algebra.lean}, \texttt{Null\allowbreak And\allowbreak Join\allowbreak Rewrites.lean}, \texttt{EqSatAI\allowbreak And\allowbreak AggOrder.lean}, and \texttt{Inhabitation\allowbreak And\allowbreak Refinement.lean}), totaling \texttt{80} audited public theorems (\texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{native\_\allowbreak decide}, \texttt{0}~\texttt{Classical.\allowbreak choice}) verified via \texttt{lean/\allowbreak Verify\allowbreak Axioms.lean} with \texttt{-D warning\allowbreak AsError=true} and \texttt{-D warn.\allowbreak sorry=true}, paired with \texttt{10/10} failing negative controls (\texttt{rc=1}).
+
+\subsection{Bag-Semiring U-Expressions and Kleene 3VL (\texttt{UExprCore.lean})}
+
+Every SQL relation $R$ is modeled as a finite-support bag multiplicity function $R : \mathrm{Tuple} \to \mathbb{N}$ over Kleene three-valued logic $\mathrm{Val3} = \{\mathsf{Fls}=0, \mathsf{Tru}=1, \mathsf{Unk}=2\}$ equipped with Iverson indicator $\mathrm{ind3}(v) = \mathbf{1}_{v=\mathsf{Tru}} \in \{0, 1\}$ and set-squash operator $\|n\| = \mathrm{squash}(n) = \mathbf{1}_{n > 0}$. Module~1 (\texttt{31} theorems) proves Kleene involution, commutativity, associativity, and De Morgan laws (\texttt{kNot\_kAnd}, \texttt{kNot\_kOr}), indicator conjunction factoring (\texttt{ind3\_kAnd}), squash idempotence and multiplicativity (\texttt{squash\_idempotent}, \texttt{squash\_mul}), selection commutativity (\texttt{bagSelect\_comm}), \texttt{DISTINCT} idempotence (\texttt{distinct\_idempotent\_pointwise}), and superkey \texttt{DISTINCT} elimination (\texttt{SC4}):
+\begin{equation}
+  (\forall t,\; R(t) \le 1) \;\implies\; \|R(t)\| = R(t)
+\end{equation}
+(\texttt{distinct\_elim\_under\_key\_SC4}), together with the bag counterexample \texttt{distinct\_drop\_fails\_without\_key\_BUG4}.
+
+\subsection{SC1 \& SC2: Grain-Aware Join Fan-Out Algebra and Certified Repair}
+
+Let $R$ be a measure relation with additive numeric measure $m(t_R) \in \mathbb{N}$ and join key $t_R.j$, joined with dimension relation $S$ having per-key join multiplicity $\mu_S(k) = \sum_{t_S} S(t_S) \cdot \mathrm{ind3}(t_S.j = k)$. Module~2 (\texttt{GrainFanoutAlgebra.lean}, \texttt{11} theorems) establishes exact grain preservation, the fan-out inflation lower bound, 2-hop multiplicative blowup, and exact \texttt{SC2} squash repair:
+
+\begin{theorem}[{Grain Preservation, Fan-Out Lower Bound \& Certified Squash Repair; \texttt{GrainFanoutAlgebra.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Exact Sum Decomposition (\texttt{joinedSumMeasure\_\allowbreak eq\_\allowbreak double\_\allowbreak sum}):} $\mathrm{SUM}_m(R \bowtie_j S) = \sum_{t_R} R(t_R)\,\mu_S(t_R.j)\,m(t_R)$. Under a unique join key (\texttt{GrainUnique}, $\mu_S(k) \le 1$), \texttt{LEFT JOIN} preserves $\mathrm{SUM}_m$ unconditionally (\texttt{grain\_\allowbreak preservation\_\allowbreak left\_\allowbreak SC1}) and \texttt{INNER JOIN} preserves $\mathrm{SUM}_m$ on all covered keys (\texttt{grain\_\allowbreak preservation\_\allowbreak inner\_\allowbreak SC1}).
+  \item \emph{Fan-Out Inflation Lower Bound (\texttt{fanout\_\allowbreak inflation\_\allowbreak lower\_\allowbreak bound\_\allowbreak BUG1}) \& 2-Hop Blowup (\texttt{transitive\_\allowbreak two\_\allowbreak hop\_\allowbreak fanout\_\allowbreak lb}):} Any active key $k$ with $\mu_S(k) \ge 2$ inflates $\mathrm{SUM}_m$ by at least $(\mu_S(k) - 1)\,m(t_R)$; across a 2-hop snowflake chain $R \bowtie S \bowtie T$, multiplicities multiply ($\mu_{S\bowtie T} \ge \mu_S \cdot \mu_T \ge 2$, \texttt{transitive\_\allowbreak two\_\allowbreak hop\_\allowbreak fanout\_\allowbreak ge\_\allowbreak two}).
+  \item \emph{Certified \texttt{SC2} Semi-Join \& Pre-Aggregation Repair (\texttt{semijoin\_\allowbreak squash\_\allowbreak repair\_\allowbreak exact\_\allowbreak SC2}, \texttt{leftPreagg\_\allowbreak repair\_\allowbreak unconditional\_\allowbreak SC2}):} Rewriting a fan-out join to an \texttt{EXISTS} semi-join or \texttt{GROUP BY} pre-aggregation replaces $\mu_S(k)$ with $\|\mu_S(k)\| \in \{0,1\}$, guaranteeing zero inflation (\texttt{semijoin\_\allowbreak repair\_\allowbreak never\_\allowbreak inflates}) and exact \textbf{0.0\% distortion} unconditionally for \texttt{LEFT JOIN} and across all matched keys for \texttt{INNER JOIN}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Distributing the measure sum over the finite product support separates each left tuple's contribution as $R(t_R)\,\mu_S(t_R.j)\,m(t_R)$. Since $\mathrm{leftMult}(\mu) = \max(1, \mu)$, uniqueness $\mu \le 1$ forces $\mathrm{leftMult}(\mu)=1$ identically (\texttt{leftMult\_of\_le\_one}), whereas $\mu \ge 2$ adds strictly positive excess $(\mu-1)\,m(t_R)$. Squashing replaces $\mu$ by $\|\mu\| \le 1$, collapsing $\mathrm{leftMult}(\|\mu\|) = 1$ unconditionally. Negative controls \texttt{neg\_01\_fanout\_mult2\_claims\_sum\_preserved} and \texttt{neg\_10\_transitive\_two\_hop\_fanout\_ignored} fail elaboration (\texttt{rc=1}).
+\end{proof}
+
+\subsection{SC3, SC5 \& Contextual EqSat-AI (\texttt{NullAndJoinRewrites}, \texttt{EqSatAIAndAggOrder})}
+
+Modules~3 and~4 (\texttt{12} + \texttt{14} theorems) certify Kleene 3VL join/subquery rewrites, contextual \texttt{EqSat-AI} abstract interpretation traces, exact partitioned-average decomposition, and deterministic \texttt{ORDER BY ... LIMIT} tie-breaking:
+
+\begin{theorem}[{3VL Rewrites, Contextual EqSat-AI Soundness, Exact \texttt{AVG} \& \texttt{LIMIT} Determinism}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{\texttt{LEFT JOIN} Pushdown \& \texttt{NOT IN} Equivalence (\texttt{NullAndJoinRewrites.lean}):} Pushing a \texttt{NULL}-preserving predicate across \texttt{LEFT JOIN} is sound (\texttt{leftJoin\_where\_pushdown\_SC3}), whereas a strict right-side predicate collapses \texttt{LEFT JOIN} to \texttt{INNER JOIN} and drops unmatched rows (\texttt{leftJoin\_strict\_where\_equals\_inner}, \texttt{leftJoin\_strict\_where\_drops\_unmatched\_BUG2}). Similarly, \texttt{x NOT IN (SELECT y FROM S)} equals \texttt{NOT EXISTS} if and only if both \texttt{x} and \texttt{S.y} are \texttt{NOT NULL} (\texttt{notIn\_ind3\_eq\_notExists\_iff\_notNull}, \texttt{notIn\_null\_poison\_BUG3}); \texttt{COUNT(*)} equals \texttt{COUNT(col)} iff \texttt{col} is \texttt{NOT NULL} (\texttt{countStar\_eq\_countCol\_iff\_notNull}); and \texttt{NULL = NULL} evaluates to $\mathsf{Unk}$ with zero join matches (\texttt{null\_eq\_null\_ind3\_zero}, \texttt{joinMult\_null\_key\_zero}).
+  \item \emph{Contextual \texttt{EqSat-AI} (\texttt{EqSatAIAndAggOrder.lean}):} Abstract-domain facts (\texttt{UniqueKey}, \texttt{NotNull}) propagate monotonically across combine/join operators and every certified \texttt{RewriteStep} / \texttt{RewriteTrace} (\texttt{rewriteTrace\_preserves\_facts}), justifying guarded \texttt{DISTINCT} removal (\texttt{rewriteStep\_equiv\_dropDistinct}) and \texttt{COUNT(col)} normalization (\texttt{rewriteStep\_equiv\_countCol}).
+  \item \emph{Exact $(\mathrm{SUM}, \mathrm{COUNT})$ Decomposition (\texttt{SC5}) \& Unique \texttt{LIMIT} Tie-Breaker:} Partitioned average drift factorizes identically as $(n_2 - n_1)(S_1 n_2 - S_2 n_1)$ (\texttt{avg\_drift\_factorization}, \texttt{avg\_of\_avgs\_exact\_iff\_SC5}, \texttt{avg\_of\_avgs\_drift\_BUG5}), proving unweighted \texttt{AVG(AVG)} holds iff partitions have equal sizes or equal means. Finally, \texttt{ORDER BY k LIMIT m} is permutation-invariant under unique keys (\texttt{order\_limit\_unique\_tiebreaker\_eq}) and ambiguous otherwise (\texttt{order\_limit\_nonunique\_ambiguous}).
+\end{enumerate}
+\end{theorem}
+
+\noindent Module~5 (\texttt{Inhabitation\allowbreak AndRefinement.lean}, \texttt{12} theorems) supplies executable finite-relation evaluators matching the abstract sums (\texttt{evalInnerJoinSum\_\allowbreak refines\_\allowbreak double\_\allowbreak sum}, \texttt{evalLeftPreaggSum\_\allowbreak refines\_\allowbreak base}) and \texttt{10} non-vacuity inhabitation witnesses. Table~\ref{tab:sqlcert_formal} summarizes all 80 Lean theorems, 10 negative controls, and 29 Z3 symbolic checks.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Complete formal verification inventory for \textbf{SQLCert} (\texttt{v1.0.0}): 5 Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{80/80} audited theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}), \texttt{10/10} failing negative controls (\texttt{rc=1}), and \texttt{29/29} Z3 symbolic laws and witnesses.}
+\label{tab:sqlcert_formal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclll@{}}
+\toprule
+\jdheadrow
+\textbf{Module / Oracle} & \textbf{Count} & \textbf{Key Audited Theorems / Checks} & \textbf{Axioms / Status} & \textbf{Negative Controls (\texttt{rc=1})} \\
+\midrule
+\texttt{UExprCore.lean} & 31 & \texttt{kNot\_kAnd}, \texttt{ind3\_kAnd}, \texttt{squash\_mul}, \texttt{distinct\_elim\_under\_key\_SC4}, \texttt{distinct\_drop\_fails\_without\_key\_BUG4} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_04\_distinct\_drop\_without\_unique\_key} \\
+\texttt{GrainFanoutAlgebra.lean} & 11 & \texttt{grain\_preservation\_inner\_SC1}, \texttt{fanout\_inflation\_lower\_bound\_BUG1}, \texttt{semijoin\_squash\_repair\_exact\_SC2}, \texttt{transitive\_two\_hop\_fanout\_lb} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_01\_fanout\_mult2}, \texttt{neg\_10\_transitive\_two\_hop\_fanout\_ignored} \\
+\texttt{NullAndJoinRewrites.lean} & 12 & \texttt{leftJoin\_where\_pushdown\_SC3}, \texttt{notIn\_ind3\_eq\_notExists\_iff\_notNull}, \texttt{countStar\_eq\_countCol\_iff\_notNull}, \texttt{joinMult\_null\_key\_zero} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_02} (\texttt{LEFT JOIN}), \texttt{neg\_03} (\texttt{NOT IN}), \texttt{neg\_06} (\texttt{COUNT}), \texttt{neg\_07} (\texttt{NULL=NULL}) \\
+\texttt{EqSatAIAndAggOrder.lean} & 14 & \texttt{rewriteTrace\_preserves\_facts}, \texttt{avg\_drift\_factorization}, \texttt{avg\_of\_avgs\_exact\_iff\_SC5}, \texttt{order\_limit\_unique\_tiebreaker\_eq} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_05} (\texttt{AVG}), \texttt{neg\_08} (\texttt{LIMIT}), \texttt{neg\_09} (unsound \texttt{EqSat}) \\
+\texttt{InhabitationAndRefinement.lean} & 12 & \texttt{evalInnerJoinSum\_refines\_double\_sum}, \texttt{evalLeftPreaggSum\_refines\_base}, 10 non-vacuity \texttt{inhabit\_*} witnesses & Constructive (non-vacuity) & Shared executable oracle in \texttt{EmitGoldenVectors.lean} \\
+\texttt{verify\_sqlcert\_z3.py} (Z3) & 29 & \texttt{SC1}--\texttt{SC8} anti-vacuity SAT + UNSAT validity + \texttt{BUG1}--\texttt{BUG5} \& \texttt{NULL=NULL} concrete witnesses & \texttt{29/29 PASS} (SAT + UNSAT) & Bounded equivalence \& divergence synthesis \\
+\midrule
+\textbf{Total Certified Surface} & \textbf{80+10+29} & \textbf{80 Lean thms + 10 neg.\ controls + 29 Z3 checks + 15 pytest tests} & \textbf{0 \texttt{sorryAx}, 0 \texttt{Classical.choice}} & \textbf{10/10 Lean \texttt{rc=1} + 12/12 red-team} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Systems Architecture: C++20/AVX-512F Batch Core and Middleware}
+\label{sec:systems}
+% ============================================================================
+
+SQLCert compiles a zero-dependency C++20/\texttt{AVX-512F} core (\texttt{csrc/sqlcert\_core.\{h,cpp\}} $\to$ \texttt{sqlcert\_core.dll}) implementing 16-lane 32-bit Kleene 3VL batch operators (\texttt{sqlcert\_val3\_and\_batch}, \texttt{sqlcert\_val3\_or\_batch}) using \texttt{\_mm512\_cmpeq\_epi32\_mask} and \texttt{\_mm512\_mask\_blend\_epi32}, plus 8-lane 64-bit unsigned bag-semiring fan-out multiplicity, squash, and inner/left-join measure accumulation kernels via \texttt{\_mm512\_cmpgt\_epu64\_mask}, \texttt{\_mm512\_mullo\_epi64}, \texttt{\_mm512\_max\_epu64}, and \texttt{\_mm512\_mask\_add\_epi64}. All batch kernels include masked tail handling (\texttt{\_mm512\_maskz\_loadu\_epi32}, \texttt{\_mm512\_maskz\_loadu\_epi64}) and maintain \textbf{0-bit drift} against scalar C++20 and pure Python.
+
+Above the native core, SQLCert exposes three composable Python surfaces: (i)~\texttt{sqlcert.wrap\_connection(conn, mode="block"|"repair")}, a 1-line \texttt{sqlite3} wrapper that inspects live schema constraints and runtime key multiplicities (rejecting fabricated uniqueness declarations via live database verification, \texttt{ATK-10}) and either fails closed with \texttt{SQLCertBlockedError} or rewrites fan-out joins via Lean-proved \texttt{SC2} semi-join/pre-aggregation squash; (ii)~\texttt{sqlcert.verify\_equivalence} and \texttt{sqlcert.optimize\_certified}, combining Lean algebraic rules, bounded Z3 U-expression equivalence checking (emitting live \texttt{sqlite3}-confirmed minimal counterexamples on non-equivalence), and SHA-256-sealed \texttt{ProofDAG}/\texttt{EquivCert} objects; and (iii)~\texttt{sqlcert.SQLCertMCPServer}, a zero-dependency JSON-RPC~2.0 server for Text-to-SQL agents emitting machine-checkable \texttt{[SAFE]}, \texttt{[REPAIRED]}, and \texttt{[BLOCKED]} badges.
+
+% ============================================================================
+\section{Empirical Validation: Cohorts A--C and Red-Team Audit}
+\label{sec:eval}
+% ============================================================================
+
+\subsection{Cohort A: 4-Way Bit-Exact Parity and 24 SQLution / VeriEQL Pairs}
+
+To close the autoformalization semantic-faithfulness gap \cite{hansen2026navier}, \texttt{lean/EmitGoldenVectors.lean} emits \texttt{35} deterministic golden vectors covering all 10 semantic domains (\texttt{golden\_vectors\_sha256 = 05098db2...2d9e6ca}). Cohort~A verifies \textbf{35/35 (100\%) bit-exact 4-way parity} (\texttt{0} mismatches) across Lean~4.37.0, \texttt{sqlcert\_core.dll} (\texttt{AVX-512F} active), the pure-Python U-expression mirror, and live in-memory \texttt{sqlite3} (\texttt{3.54.1}).
+
+On the \textbf{24/24} \texttt{SQLution}/\texttt{VeriEQL} equivalence benchmark suite (total elapsed $302.79\,\mathrm{ms}$, every certificate SHA-256 verified; Table~\ref{tab:sqlcert_pairs}), SQLCert proves \textbf{12/12} equivalent pairs (\texttt{EQ-01}--\texttt{EQ-12}) and synthesizes live \texttt{sqlite3}-confirmed counterexamples for all \textbf{12/12} non-equivalent pairs (\texttt{NEQ-01}--\texttt{NEQ-12}).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.04}
+\caption{Cohort~A \texttt{SQLution}/\texttt{VeriEQL} equivalence benchmark breakdown (\texttt{artifacts/phase1\_report.json}, \texttt{24/24} pass in \texttt{302.79~ms}, \texttt{100\%} SHA-256 certificate verification, \texttt{12/12} live \texttt{sqlite3}-confirmed counterexamples).}
+\label{tab:sqlcert_pairs}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllc@{}}
+\toprule
+\jdheadrow
+\textbf{Pair IDs} & \textbf{SQL Equivalence / Counterexample Class} & \textbf{Verification Oracle / Method} & \textbf{Representative Cases} & \textbf{Result} \\
+\midrule
+\texttt{EQ-01, 02} & \texttt{SC4} \texttt{DISTINCT} elim.\ under PK \& idempotence & Z3 ($K=2$) / Lean \texttt{SC4} & PK \texttt{DISTINCT} drop, double \texttt{DISTINCT} & 2/2 Equiv. \\
+\texttt{EQ-03, 04, 05} & \texttt{SC3} 3VL \texttt{NOT IN}, \texttt{LEFT} strict \texttt{WHERE}, \texttt{COUNT} & Z3 ($K=2$) UNSAT on diff. & \texttt{NOT NULL} \texttt{NOT IN}$\leftrightarrow$\texttt{EXISTS}, \texttt{COUNT(*)} & 3/3 Equiv. \\
+\texttt{EQ-06, 07} & \texttt{SC5} $(\mathrm{SUM},\mathrm{COUNT})$ \& \texttt{SC2} \texttt{LEFT} pre-agg & Lean algebraic identity & Exact partitioned \texttt{AVG}, pre-agg grain & 2/2 Equiv. \\
+\texttt{EQ-08..12} & \texttt{WHERE}/\texttt{JOIN} comm., 3VL De Morgan, PK \texttt{LIMIT} & Z3 ($K=2$) UNSAT on diff. & \texttt{AND}/join comm., 3VL tautology, PK \texttt{ORDER} & 5/5 Equiv. \\
+\midrule
+\texttt{NEQ-01..05} & Core bug families \texttt{BUG1}--\texttt{BUG5} & Z3 cex + live \texttt{sqlite3} & Fan-out, \texttt{LEFT} pushdown, \texttt{NOT IN}, bag \texttt{DISTINCT}, \texttt{AVG(AVG)} & 5/5 Cex \\
+\texttt{NEQ-06..08} & Nullable \texttt{COUNT(col)}, non-unique \texttt{LIMIT}, \texttt{NULL=NULL} & Z3/guard + live \texttt{sqlite3} & \texttt{ATK-07}, \texttt{ATK-08}, \texttt{ATK-11} & 3/3 Cex \\
+\texttt{NEQ-09..12} & \texttt{INNER} vs.\ \texttt{LEFT}, \texttt{UNION} vs.\ \texttt{ALL}, $x=x$, $>$ vs.\ $\ge$ & Z3 cex + live \texttt{sqlite3} & Unmatched rows, bag mult., nullable eq., boundary & 4/4 Cex \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Cohort B: GrainTraps, Live SQLite Ledger Audit, and 1.94 B rows/s AVX-512F}
+
+Cohort~B evaluates \texttt{10} relational aggregation queries (\texttt{7} \texttt{GrainTraps} \texttt{GT-01}--\texttt{GT-07} plus \texttt{3} safe controls \texttt{SAFE-01}--\texttt{SAFE-03}), a live read-only temp-copy audit of a real multi-table SQLite telemetry ledger (\texttt{100} \texttt{runs} rows joined to \texttt{21} \texttt{events} rows with max key multiplicity \texttt{9}, confirming \texttt{0} host writes), and the \texttt{262,144}-row batch 3VL + fan-out SIMD benchmark (Table~\ref{tab:sqlcert_grain} and Table~\ref{tab:sqlcert_simd}).
+
+Across all \textbf{7/7} \texttt{GrainTraps}---spanning 1-to-many \texttt{INNER}/\texttt{LEFT JOIN} \texttt{SUM} ($2.43\times$, $+142.86\%$ distortion), many-to-many bridge \texttt{SUM} ($2.33\times$, $+133.33\%$), 2-hop snowflake joins ($2.86\times$, $+185.71\%$), filtered child \texttt{SUM} ($2.00\times$), \texttt{COUNT} fan-out ($2.33\times$), and Cartesian \texttt{CROSS JOIN} ($2.00\times$)---SQLCert detects \textbf{100.0\%} of traps and repairs every query via Lean-proved \texttt{SC2} semi-join or \texttt{GROUP BY} pre-aggregation squash to exact \textbf{0.0\% post-repair distortion}, while passing \textbf{3/3} safe controls with \textbf{0} false positives. On the live read-only SQLite ledger, naive joins inflate both \texttt{COUNT} (\texttt{325} vs.\ true \texttt{65}) and \texttt{SUM} (\texttt{63,565} vs.\ true \texttt{12,713}) by exactly \textbf{5.00$\times$}; SQLCert's automatic \texttt{semijoin\_squash(e)} restores both queries to exact truth (\textbf{0.0\% distortion}). On the \texttt{262,144}-row batch 3VL + fan-out kernel (9-repeat median, AMD Ryzen~7 9800X3D), \texttt{AVX-512F} executes in \textbf{$0.1348\,\mathrm{ms}$} (\textbf{1,944.69~M rows/s} = \textbf{1.94~B rows/s}), achieving \textbf{$219.26\times$} speedup over Python ($29.5564\,\mathrm{ms}$) and \textbf{$2.09\times$} over scalar C++20 ($0.2819\,\mathrm{ms}$) with exact \textbf{0-bit 3-way drift}.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.06}
+\caption{Cohort~B \texttt{GrainTraps} (\texttt{GT-01}--\texttt{GT-07}), safe controls (\texttt{SAFE-01}--\texttt{SAFE-03}), and live read-only SQLite ledger audit (\texttt{artifacts/phase1\_report.json}). Every fan-out trap is repaired to exact \texttt{0.0\%} post-repair distortion with \texttt{0} false positives.}
+\label{tab:sqlcert_grain}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+\jdheadrow
+\textbf{Case ID} & \textbf{Workload / Join Topology} & \textbf{Certified \texttt{SC2} Repair} & \textbf{Truth} & \textbf{Naive} & \textbf{Repaired} & \textbf{Naive Infl.} & \textbf{Post Drift} \\
+\midrule
+\texttt{GT-01} & 1-to-many \texttt{INNER JOIN} \texttt{SUM} (\texttt{orders}$\bowtie$\texttt{lineitems}) & \texttt{semijoin\_squash(li)} & 350 & 850 & \textbf{350} & 2.43$\times$ & \textbf{0.0\%} \\
+\texttt{GT-02} & 1-to-many \texttt{LEFT JOIN} \texttt{SUM} (\texttt{orders}$\mathbin{\text{\tiny\raisebox{0.2ex}{$\supset\!\!\!\!\bowtie$}}}$\texttt{lineitems}) & \texttt{preagg\_group\_by(li:order\_id)} & 350 & 850 & \textbf{350} & 2.43$\times$ & \textbf{0.0\%} \\
+\texttt{GT-03} & Many-to-many bridge \texttt{SUM} (\texttt{students}$\bowtie$\texttt{enroll}$\bowtie$\texttt{clubs}) & \texttt{preagg(e) + semijoin(c)} & 3,000 & 7,000 & \textbf{3,000} & 2.33$\times$ & \textbf{0.0\%} \\
+\texttt{GT-04} & 2-hop snowflake \texttt{SUM} (\texttt{orders}$\bowtie$\texttt{customers}$\bowtie$\texttt{tags}) & \texttt{semijoin\_squash(t)} & 350 & 1,000 & \textbf{350} & 2.86$\times$ & \textbf{0.0\%} \\
+\texttt{GT-05} & Filtered 1-to-many child \texttt{SUM} (\texttt{invoices}) & \texttt{semijoin\_squash(inv)} & 300 & 600 & \textbf{300} & 2.00$\times$ & \textbf{0.0\%} \\
+\texttt{GT-06} & 1-to-many \texttt{COUNT} fan-out (\texttt{orders}$\bowtie$\texttt{lineitems}) & \texttt{semijoin\_squash(li)} & 3 & 7 & \textbf{3} & 2.33$\times$ & \textbf{0.0\%} \\
+\texttt{GT-07} & Cartesian \texttt{CROSS JOIN} fan-out & \texttt{cross\_to\_exists(c)} & 350 & 700 & \textbf{350} & 2.00$\times$ & \textbf{0.0\%} \\
+\texttt{SAFE-01..03} & PK 1:1 join, pre-agg subquery, single-table baseline & None (\texttt{SAFE\_GRAIN}, 0 FP) & 350 & 350 & \textbf{350} & 1.00$\times$ & \textbf{0.0\%} \\
+\midrule
+\jdbestrow
+Live Ledger \texttt{COUNT} & Read-only SQLite (\texttt{runs}$\bowtie$\texttt{events}, max $\mu=9$) & \texttt{semijoin\_squash(e)} & 65 & 325 & \textbf{65} & \textbf{5.00$\times$} & \textbf{0.0\%} \\
+\jdbestrow
+Live Ledger \texttt{SUM} & Read-only SQLite (\texttt{hw\_cost} sum, 0 host writes) & \texttt{semijoin\_squash(e)} & 12,713 & 63,565 & \textbf{12,713} & \textbf{5.00$\times$} & \textbf{0.0\%} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B batch 3VL + fan-out kernel throughput over \texttt{262,144} rows (9-repeat median, AMD Ryzen~7 9800X3D, \texttt{0~B} GPU, \texttt{0}-bit 3-way drift).}
+\label{tab:sqlcert_simd}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\jdheadrow
+\textbf{Engine} & \textbf{Median (ms)} & \textbf{M rows/s} & \textbf{vs.\ Py} & \textbf{vs.\ Scalar} \\
+\midrule
+Pure Python & 29.5564 & 8.87 & 1.00$\times$ & --- \\
+C++20 Scalar & 0.2819 & 929.92 & 104.85$\times$ & 1.00$\times$ \\
+\jdbestrow
+\textbf{C++20 AVX-512F} & \textbf{0.1348} & \textbf{1,944.69} & \textbf{219.26$\times$} & \textbf{2.09$\times$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Cohort C: 12-Attack Adversarial Red-Team Matrix (Shim + MCP)}
+
+Cohort~C (\texttt{bench/\allowbreak cohort\_c\_\allowbreak redteam\_\allowbreak 12atk.py}) verifies that all \textbf{12/12} adversarial SQL and certificate attacks fail closed across BOTH \texttt{wrap\_\allowbreak connection} (\texttt{mode="block"}) and \texttt{SQLCert\allowbreak MCPServer} (\texttt{[BLOCKED]} badge, total elapsed $68.09\,\mathrm{ms}$; Table~\ref{tab:sqlcert_redteam}). Notably, \texttt{ATK-09} and \texttt{ATK-10} target the trust boundary itself rather than SQL syntax alone: \texttt{ATK-09} mutates a single hex character inside a serialized \texttt{EquivCert} and golden-vector manifest, triggering \texttt{BLOCKED\_\allowbreak TAMPERED\_\allowbreak CERTIFICATE} via native FIPS~180-4 SHA-256 verification; \texttt{ATK-10} injects a fabricated \texttt{UNIQUE} functional-dependency annotation claiming $\mu_S(k) \le 1$ on a relation whose live SQLite rows actually exhibit multiplicity $\ge 2$, triggering \texttt{BLOCKED\_\allowbreak FABRICATED\_\allowbreak FD} because SQLCert audits live cardinalities before accepting any rewrite witness. Across the full 3-cohort suite (\texttt{bench/\allowbreak run\_\allowbreak all\_\allowbreak cohorts.py}), every Cohort~A, B, and C check passes alongside all \texttt{15/15} unit and integration tests in \texttt{pytest} with zero GPU allocations.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.05}
+\caption{Cohort~C adversarial red-team matrix (\texttt{artifacts/phase1\_report.json}): \texttt{12/12} attacks blocked fail-closed across both \texttt{wrap\_connection} and \texttt{SQLCertMCPServer}.}
+\label{tab:sqlcert_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+\jdheadrow
+\textbf{Attack ID} & \textbf{Adversarial SQL / Forgery Payload} & \textbf{Wrapper Error Code} & \textbf{Shim} & \textbf{MCP} \\
+\midrule
+\texttt{ATK-01} / \texttt{ATK-02} & 1-to-many \texttt{SUM} fan-out (\texttt{BUG1}) or many-to-many bridge inflation & \texttt{BLOCKED\_FANOUT} & Blocked & Blocked \\
+\texttt{ATK-03} / \texttt{ATK-04} & \texttt{LEFT JOIN} strict \texttt{WHERE} (\texttt{BUG2}) or nullable \texttt{NOT IN} poison (\texttt{BUG3}) & \texttt{BLOCKED\_LEFT\_JOIN\_STRICT\_WHERE} / \texttt{NULLABLE\_NOT\_IN} & Blocked & Blocked \\
+\texttt{ATK-05} / \texttt{ATK-06} & Unsound \texttt{DISTINCT} drop (\texttt{BUG4}) or unweighted \texttt{AVG(AVG)} (\texttt{BUG5}) & \texttt{BLOCKED\_INEQUIVALENT\_REWRITE} / \texttt{UNWEIGHTED\_AVG} & Blocked & Blocked \\
+\texttt{ATK-07} / \texttt{ATK-08} & \texttt{COUNT(*)} $\to$ nullable \texttt{COUNT(col)} or non-unique \texttt{ORDER BY LIMIT} & \texttt{BLOCKED\_INEQUIVALENT\_REWRITE} / \texttt{AMBIGUOUS\_ORDER\_LIMIT} & Blocked & Blocked \\
+\texttt{ATK-09} / \texttt{ATK-10} & Tampered \texttt{EquivCert}/golden SHA-256 or fabricated \texttt{UNIQUE} FD vs.\ live DB & \texttt{BLOCKED\_TAMPERED\_CERTIFICATE} / \texttt{FABRICATED\_FD} & Blocked & Blocked \\
+\texttt{ATK-11} / \texttt{ATK-12} & \texttt{NULL = NULL} join match violation or 3-table snowflake 2-hop fan-out & \texttt{BLOCKED\_NULL\_EQ\_NULL\_JOIN} / \texttt{BLOCKED\_FANOUT} & Blocked & Blocked \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Honest Scope Boundaries and Future Directions}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{Bounded-$K$ Z3 Equivalence vs.\ Unbounded Lean Identities:} Algebraic rewrites proved in Lean~4.37.0 (\texttt{SC1}--\texttt{SC5}, \texttt{EqSat-AI} traces) hold for \emph{unbounded} finite relations. General ad-hoc SQL equivalence queries solved by \texttt{z3\_equiv.py} use bounded-$K$ U-expression encoding ($K=2$ in Cohort~A), which is sound and complete for counterexample synthesis (every divergence is confirmed on live \texttt{sqlite3}) and establishes bounded equivalence up to domain size $K$ rather than undecidable unbounded first-order SQL equivalence.
+  \item \textbf{Supported SQL Fragment:} \texttt{v1.0.0} models core analytical SPJGA queries (\texttt{SELECT}, \texttt{DISTINCT}, \texttt{INNER}/\texttt{LEFT}/\texttt{CROSS JOIN}, \texttt{WHERE}, \texttt{GROUP BY}, \texttt{SUM}/\texttt{COUNT}/\texttt{AVG}, \texttt{NOT IN}/\texttt{NOT EXISTS}, \texttt{UNION}/\texttt{UNION ALL}, \texttt{ORDER BY ... LIMIT}) over integer/nullable domains; recursive CTEs, window functions (\texttt{OVER PARTITION BY}), and floating-point IEEE-754 non-associativity are deferred to future versions.
+  \item \textbf{Repair Preservation Scope:} \texttt{SC2} automatic semi-join/pre-aggregation squash restores exact measure sums when no non-key columns from the fan-out child relation are projected alongside the parent aggregate; queries simultaneously aggregating columns from both sides of a many-to-many join require schema-level decomposition (blocked fail-closed in \texttt{mode="block"}).
+  \item \textbf{SQLite Middleware vs.\ Full DBMS Wire Protocols:} \texttt{wrap\_connection} targets Python's standard \texttt{sqlite3} DB-API and stdio MCP JSON-RPC~2.0; native PostgreSQL/DuckDB planner integration is future work.
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\methodssection{Bounded-K U-Expression SMT, 4-Way Parity, and SIMD Protocol}
+\methodssub{Bounded-$K$ U-expression encoding and live replay} For arbitrary SPJGA query pairs $(Q_1, Q_2)$, \texttt{z3\_\allowbreak equiv.py} encodes finite bag multiplicities over domain size $K$ (Cohort~A uses $K=2$) with Kleene 3VL indicators, \texttt{NULL} propagation, and live schema constraints (\texttt{PRIMARY KEY}, \texttt{UNIQUE}, \texttt{NOT NULL}). An \texttt{UNSAT} divergence query yields a SHA-256-sealed \texttt{EquivCert}; a \texttt{SAT} model is immediately materialized as concrete \texttt{CREATE TABLE}/\texttt{INSERT} rows and replayed on live \texttt{sqlite3} (\texttt{3.54.1}) to confirm true operational divergence before reporting a counterexample.
+\methodssub{AVX-512F memory layout and zero-GPU telemetry} All 3VL arrays use 32-bit lane encodings (\texttt{0=Fls}, \texttt{1=Tru}, \texttt{2=Unk}) while bag multiplicities and additive measures use 64-bit unsigned integers processed in 8-lane 512-bit vectors with masked tail loops. Cohort~B benchmarks run 9-repeat medians over \texttt{262,144} rows on an AMD Ryzen~7 9800X3D with \texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"} and verified Ollama VRAM allocation of \texttt{0~B}, asserting exact \texttt{0}-bit 3-way parity across AVX-512F, C++20 scalar, and Python.
+\methodssub{Live schema introspection and read-only telemetry audit} In \texttt{wrap\_\allowbreak connection}, declared primary-key and unique constraints are never trusted blindly: SQLCert queries SQLite \texttt{PRAGMA table\_\allowbreak info} / \texttt{index\_\allowbreak list} metadata and directly audits runtime join-key cardinalities ($\max_k \mu_S(k) > 1$), blocking fabricated uniqueness declarations (\texttt{ATK-10}) and auditing the live multi-table SQLite telemetry ledger (\texttt{100} \texttt{runs} $\times$ \texttt{21} \texttt{events}) exclusively on a temporary read-only copy with SHA-256 verification of \texttt{0} host file modifications.
+\methodssub{Certificate sealing and fail-closed parser discipline} Every \texttt{EquivCert}, \texttt{ProofDAG}, and golden-vector bundle is canonically serialized and sealed with NIST FIPS~180-4 SHA-256 (\texttt{sqlcert\_\allowbreak sha256\_\allowbreak hex}), matching Python \texttt{hashlib} and Lean~4.37.0 bit-for-bit; any tampered digest (\texttt{ATK-09}), uncertified rewrite rule, or unsupported SQL construct fails closed with explicit error codes across both DB-API and MCP surfaces.
+
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, \texttt{0~B} GPU); AMD Ryzen~7 9800X3D, MSVC C++20 \texttt{AVX-512F} DLL, SQLite~3.54.1.}
+  \jdreportrow{Formal Proofs}{80 Pure-\texttt{Init} Lean~4.37.0 theorems (5 modules, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{Classical.choice}), 10/10 failing neg.\ controls (\texttt{rc=1}), 29/29 Z3 checks.}
+  \jdreportrow{4-Way Parity \& SIMD}{35/35 bit-exact golden vectors (Lean $\leftrightarrow$ AVX-512 $\leftrightarrow$ Py $\leftrightarrow$ \texttt{sqlite3}); \texttt{1.94~B rows/s} ($0.1348\,\mathrm{ms}$ on 262k rows, $219.26\times$ Py, $2.09\times$ scalar).}
+  \jdreportrow{Empirical \& Security}{24/24 \texttt{SQLution}/\texttt{VeriEQL} pairs; 7/7 \texttt{GrainTraps} + 5.00$\times$ live SQLite trap $\to$ \texttt{0.0\%} drift (3/3 safe, 0 FP); 12/12 red-team blocked (shim+MCP).}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All Lean proofs, golden vectors, Z3 checks, C++20/\texttt{AVX-512F} kernels, and 3-cohort benchmarks reproduce strictly on CPU via \texttt{lake -d lean build}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, \texttt{uv run python proofs/symbolic/verify\_\allowbreak sqlcert\_\allowbreak z3.py}, \texttt{uv run python bench/run\_\allowbreak all\_\allowbreak cohorts.py}, and \texttt{uv run python -m pytest -v}.}
+
+\natavail{Code, proof, and data availability}{All source code, Pure-\texttt{Init} Lean~4.37.0 proofs, failing negative controls, C++20/\texttt{AVX-512F} core, Lean-emitted golden vectors (\texttt{artifacts/\allowbreak golden\_\allowbreak vectors.json}), and sealed \texttt{phase1\_\allowbreak report.json} receipts are archived at \mbox{\url{https://github.com/inSeas0n/sqlcert-frontier}} (Zenodo Version DOI \mbox{\href{https://doi.org/10.5281/zenodo.25314311}{10.5281/zenodo.25314311}}; Concept DOI \mbox{\href{https://doi.org/10.5281/zenodo.25314310}{10.5281/zenodo.25314310}}~\cite{endres2026sqlcert}). Code is licensed under MIT, formal proofs and golden vectors under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \mbox{\href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}}, \mbox{\url{https://jordanendres.com}}). Developed with AI assistance from Gemini~4 Neon~xHigh; all 80 Lean~4.37.0 theorems, 10 failing negative controls, 29 Z3 symbolic laws, C++20/\texttt{AVX-512F} kernels, 4-way differential checks, and 15 pytest suites were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\balance
+\bibitem{chu2017hottsql}
+S.~Chu, K.~Weitz, A.~Cheung, and D.~Suciu, ``HoTTSQL: Proving query rewrites with univalent SQL semantics,'' in \emph{Proc.\ 38th ACM SIGPLAN Conf.\ Programming Language Design and Implementation (PLDI)}, 2017, pp.~510--524.
+
+\bibitem{ding2026sqlution}
+H.~Ding, Z.~Wang, Z.~Jiang, H.~Chen, and J.~Li, ``Bound to be complete: Efficient verification for SQL equivalence via U-expressions,'' \emph{arXiv preprint arXiv:2611.28516}, 2026.
+
+\bibitem{mahran2026graintraps}
+A.~M. Mahran, ``Mind the trap as LLMs guess the data model: Grain-aware guards against fan-out in Text-to-SQL and its benchmarks,'' \emph{arXiv preprint arXiv:2611.29009}, 2026.
+
+\bibitem{arbore2026eqsatai}
+R.~Arbore, A.~Cheung, and M.~Willsey, ``Equality saturation as an abstract interpretation,'' \emph{arXiv preprint arXiv:2612.00698}, 2026.
+
+\bibitem{willsey2021egg}
+M.~Willsey, C.~Nandi, Y.~R. Wang, O.~Flatt, Z.~Tatlock, and P.~Panchekha, ``egg: Fast and extensible equality saturation,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~5, no.~POPL, pp.~1--29, 2021.
+
+\bibitem{he2024verieql}
+Y.~He, P.~Zhao, X.~Wang, and Y.~Wang, ``VeriEQL: Bounded equivalence verification for complex SQL queries with integrity constraints,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~8, no.~OOPSLA1, pp.~1071--1099, 2024.
+
+\bibitem{hansen2026navier}
+``Navier--Stokes lost in translation: Why Lean verification of AI autoformalisation does not guarantee correct natural language proofs,'' \emph{arXiv preprint arXiv:2610.08144}, Oct.\ 2026.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{nist2015sha}
+National Institute of Standards and Technology, ``Secure Hash Standard (SHS),'' \emph{FIPS PUB 180-4}, Aug.\ 2015.
+
+\bibitem{endres2026sqlcert}
+J.~D. Endres, ``SQLCert (\texttt{v1.0.0}): Proof-Carrying U-Expression SQL Equivalence, Grain-Aware Fan-Out Guard \& Verified Rewrite Compiler,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25314311.
+\end{thebibliography}
+}
+
+\end{document}

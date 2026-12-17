@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal & Tools](https://jordanendres.com/systems#math-abstract) · `E-Graphs, Data, Prob & Tools` · Related: [`datalog-guard-frontier`](https://github.com/inSeas0n/datalog-guard-frontier) · [`eqabscert-frontier`](https://github.com/inSeas0n/eqabscert-frontier) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`Engram`](https://github.com/inSeas0n/Engram) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+> **Preprint (7 pp, CC-BY-4.0):** [Monograph & BibTeX](https://jordanendres.com/papers/sqlcert-frontier) · [Preprint PDF](https://jordanendres.com/papers/sqlcert-frontier.pdf) · TeX in [`paper/`](paper/main.tex)
+
 # SQLCert `v1.0.0`
 
 **Proof-Carrying U-Expression SQL Equivalence, Grain-Aware Fan-Out Guard & Verified Rewrite Compiler**
