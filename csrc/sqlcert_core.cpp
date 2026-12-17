@@ -93,6 +93,7 @@ static constexpr std::array<uint32_t, 64> kSha256K = {
     0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U, 0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U
 };
 
+#if defined(__AVX512F__)
 static inline uint64_t hsum_epu64(__m512i v) noexcept {
     alignas(64) uint64_t tmp[8];
     _mm512_store_si512(reinterpret_cast<__m512i*>(tmp), v);
@@ -120,6 +121,7 @@ static inline __m512i avx512f_mul_epu64(__m512i a, __m512i b) noexcept {
     const __m512i cross = _mm512_slli_epi64(_mm512_add_epi64(hi_lo, lo_hi), 32);
     return _mm512_add_epi64(lo_lo, cross);
 }
+#endif
 
 } /* namespace */
 

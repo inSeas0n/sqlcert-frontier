@@ -9,6 +9,8 @@ Follows windows-native-simd-cuda.md:
 from __future__ import annotations
 
 import ctypes
+import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -252,8 +254,24 @@ def _bind_signatures(lib: ctypes.CDLL) -> ctypes.CDLL:
 
 
 def build_native_dll(dll_path: Path = DEFAULT_DLL_PATH) -> Path:
-    """Compile csrc/sqlcert_core.cpp into a zero-dep C++20/AVX-512F DLL via MSVC."""
+    """Compile csrc/sqlcert_core.cpp into a zero-dep C++20 shared library (MSVC or g++)."""
     dll_path.parent.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            raise RuntimeError("No C++20 compiler found (g++/clang++)")
+        proc = subprocess.run(
+            [compiler, "-O2", "-std=c++20", "-shared", "-fPIC", str(CSRC_PATH), "-o", str(dll_path)],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"POSIX C++20 build failed (rc={proc.returncode}):\n{proc.stdout}\n{proc.stderr}"
+            )
+        return dll_path
     obj_path = dll_path.with_suffix(".obj")
     bat_path = dll_path.parent / "_build_sqlcert.bat"
     bat_content = (
