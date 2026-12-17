@@ -504,7 +504,7 @@ def _run_avx512_benchmark(n_rows: int = 262_144, repeats: int = 9) -> dict[str, 
         "avx512_mrows_per_sec": round((n_rows / 1e6) / (med_avx / 1e3), 2),
         "avx512_vs_python_speedup": round(med_py / med_avx, 2),
         "avx512_vs_cpp_scalar_speedup": round(med_sca / med_avx, 2),
-        "passed": bit_exact and bool(res_avx.used_avx512) and (med_py / med_avx > 5.0),
+        "passed": bit_exact and ((not has_avx512) or bool(res_avx.used_avx512)) and (med_py / med_avx > 5.0),
     }
 
 
