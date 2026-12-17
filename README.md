@@ -20,6 +20,7 @@
 [![Red-Team](https://img.shields.io/badge/Red--Team-12%2F12%20Fail--Closed-DC2626.svg)](bench/cohort_c_redteam_12atk.py)
 [![License: MIT / CC0-1.0](https://img.shields.io/badge/License-MIT%20(code)%20%2F%20CC0--1.0%20(proofs)-6B7280.svg)](LICENSE)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314311.svg)](https://doi.org/10.5281/zenodo.25314311)
 `SQLCert` unifies **Bag-Semiring U-Expression SQL Equivalence** (`SQLution`, arXiv:2611.28516), **Grain-Aware Join Fan-Out Algebra & Certified Repair** (`GrainTraps` / `BIRD-FanOut`, arXiv:2611.29009), and **Contextual Equality Saturation as Abstract Interpretation** (`EqSat-AI`, arXiv:2612.00698) under a **Pure-`Init` Lean `4.37.0` proof kernel** (`0` Mathlib, `0` `sorryAx`, `0` `Classical.choice`, `0` `native_decide`), a **zero-dependency C++20/AVX-512F native engine**, and a **1-line drop-in `sqlite3` / MCP middleware**.
 
 ---
