@@ -1,6 +1,6 @@
 name = "sqlcert"
 version = "1.0.0"
-defaultTargets = ["UExprCore", "GrainFanoutAlgebra", "NullAndJoinRewrites", "EqSatAIAndAggOrder", "InhabitationAndRefinement"]
+defaultTargets = ["UExprCore", "GrainFanoutAlgebra", "NullAndJoinRewrites", "EqSatAIAndAggOrder", "InhabitationAndRefinement", "Challenge"]
 
 moreLeanArgs = [
   "-DwarningAsError=true",
@@ -23,3 +23,6 @@ name = "EqSatAIAndAggOrder"
 
 [[lean_lib]]
 name = "InhabitationAndRefinement"
+
+[[lean_lib]]
+name = "Challenge"

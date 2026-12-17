@@ -1,0 +1,71 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "InhabitationAndRefinement",
+  "theorem_names": [
+    "SQLCert.Val3.kNot_kAnd",
+    "SQLCert.Val3.ind3_kAnd",
+    "SQLCert.squash_mul",
+    "SQLCert.distinct_elim_under_key_SC4",
+    "SQLCert.distinct_drop_fails_without_key_BUG4",
+    "SQLCert.joinedSumMeasure_eq_double_sum",
+    "SQLCert.grain_preservation_inner_SC1",
+    "SQLCert.grain_preservation_left_SC1",
+    "SQLCert.fanout_inflation_lower_bound_BUG1",
+    "SQLCert.semijoin_squash_repair_exact_SC2",
+    "SQLCert.leftPreagg_repair_unconditional_SC2",
+    "SQLCert.transitive_two_hop_fanout_ge_two",
+    "SQLCert.leftJoin_strict_where_equals_inner",
+    "SQLCert.leftJoin_where_pushdown_SC3",
+    "SQLCert.leftJoin_strict_where_drops_unmatched_BUG2",
+    "SQLCert.notIn_null_poison_BUG3",
+    "SQLCert.notIn_ind3_eq_notExists_iff_notNull",
+    "SQLCert.countStar_eq_countCol_iff_notNull",
+    "SQLCert.joinMult_null_key_zero",
+    "SQLCert.rewriteTrace_preserves_facts",
+    "SQLCert.rewriteStep_equiv_dropDistinct",
+    "SQLCert.avg_drift_factorization",
+    "SQLCert.avg_of_avgs_exact_iff_SC5",
+    "SQLCert.avg_of_avgs_drift_BUG5",
+    "SQLCert.order_limit_unique_tiebreaker_eq",
+    "SQLCert.order_limit_nonunique_ambiguous",
+    "SQLCert.evalInnerJoinSum_refines_double_sum",
+    "SQLCert.evalLeftPreaggSum_refines_base"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "ce93216dca770a369f0ccaeddab3ad02b543c87c4f21c94a4fbe1c5e32868074",
+  "file_sha256": {
+    "lean/Challenge.lean": "c76ce982692f2b0cb82e6a1e6b7292ee2fd99cea5203067c8672a05333c21286",
+    "lean/UExprCore.lean": "5285d1d6c0b6f751c63e78f33c2257708dc101ecd7286e87a90ef57adec657d2",
+    "lean/GrainFanoutAlgebra.lean": "cb2fa394bb54919e402952a346d01d1f6ade721d1c21e14fcbed7c1cf39f8f9c",
+    "lean/NullAndJoinRewrites.lean": "0b55407b40232e4d5b3fb90f300eaa34d12edca66e51af31371d51b5d67d281e",
+    "lean/EqSatAIAndAggOrder.lean": "99733bbd1ebc8748d716e124ed6b88f0cba01960618a739f29ab71ca6b19ea93",
+    "lean/InhabitationAndRefinement.lean": "cc6f4139778e9d2118de5f1b56d60a0a0463ae8b0f7c287498d6e062a174d145",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "e352821a0bbe8b518f727f4167a435654d2895c74c3dacdb13e49920cb03a5d0",
+    "lean/lake-manifest.json": "423e0f430654e38d60de5986cfde2f4c56e40ab5c9d393306d468ce61a6b32b6"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 28,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 Classical.choice, 0 native_decide; 11 zero-axiom, 16 propext-only, 1 <= {propext, Quot.sound}); full NDJSON export of all 28 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repos sqlcert-frontier --paranoid --palomar-ready --pretty"
+  }
+}

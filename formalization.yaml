@@ -1,0 +1,302 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "SQLCert: Proof-Carrying U-Expression SQL Equivalence, Grain-Aware Fan-Out Guard & Verified Rewrite Compiler"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all five core theorem
+    families (28 audited headline theorems, 80 audited public theorems across 5 proof modules,
+    0 sorryAx, 0 Classical.choice, 0 native_decide): bag-semiring U-expressions, Kleene 3-valued
+    logic (Val3), set-squash multiplicativity, and superkey DISTINCT elimination (SC4 / BUG4);
+    grain-aware join multiplicity factorization, exact INNER/LEFT JOIN grain preservation (SC1),
+    fan-out inflation lower bound (BUG1), 2-hop snowflake fan-out amplification, and certified
+    semi-join and unconditional LEFT JOIN pre-aggregation squash repair (SC2); strict vs
+    NULL-preserving LEFT JOIN predicate pushdown (SC3 / BUG2), universal NOT IN NULL poisoning
+    (BUG3) and exact iff NOT EXISTS equivalence, COUNT(*) vs COUNT(col), and NULL = NULL join
+    non-matching; contextual EqSat-AI guarded RewriteTrace soundness, exact (SUM, COUNT)
+    partitioned average factorization and drift (SC5 / BUG5), and deterministic ORDER BY ... LIMIT
+    unique tie-breaker equivalence; plus executable finite-relation oracle refinement. Restated
+    and axiom-pinned in lean/Challenge.lean (28 audited theorems, strictly <= {propext,
+    Quot.sound} with 11 zero-axiom, 16 propext-only, and 1 [propext, Quot.sound]; 0
+    Classical.choice, 0 sorryAx, 0 native_decide), independently replayed end-to-end across 5
+    kernels (Lean 4.37.0, leanchecker-paranoid, nanoda_bin, con-leche, con-ron) and paired with
+    10 failing negative controls (lean/neg/).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.DB"
+    - "cs.LO"
+    - "cs.PL"
+  msc2020:
+    - "68P15"
+    - "68V15"
+    - "68N30"
+    - "03B50"
+
+sources:
+  - title: "SQLCert: Proof-Carrying Bag-Semiring U-Expression SQL Equivalence, Grain-Aware Join Fan-Out Algebra, and Contextual EqSat-AI Certification"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25314311"
+    type: "article"
+    location: "Section 2 (Formal Theory: Pure-Init Lean 4.37.0 Proof Tower SC1-SC5 and Table 1 Complete Formal Verification Inventory)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25314310; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent relational SQL equivalence, grain fan-out, and contextual
+      EqSat-AI development using Pure-Init Lean 4.37.0 with zero Mathlib and zero
+      Classical.choice.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 negative controls, 35/35 4-way golden vectors, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, 4-way golden vectors, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 8 positive Pure-Init Lean 4.37.0 files (5 core proof modules UExprCore.lean,
+    GrainFanoutAlgebra.lean, NullAndJoinRewrites.lean, EqSatAIAndAggOrder.lean, and
+    InhabitationAndRefinement.lean, plus Challenge.lean, VerifyAxioms.lean, and
+    EmitGoldenVectors.lean; 80 audited public theorems total, 0 sorry, 0 Classical.choice,
+    0 Mathlib) and 10 failing negative controls (lean/neg/). The minimal-import Challenge.lean
+    audits all 28 headline theorems (11 zero-axiom, 16 propext-only, 1 in {propext, Quot.sound};
+    0 Classical.choice, 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repos sqlcert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "SQLCert.Val3.kNot_kAnd"
+      file: "lean/UExprCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.Val3.ind3_kAnd"
+      file: "lean/UExprCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.squash_mul"
+      file: "lean/UExprCore.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.distinct_elim_under_key_SC4"
+      file: "lean/UExprCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.distinct_drop_fails_without_key_BUG4"
+      file: "lean/UExprCore.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.joinedSumMeasure_eq_double_sum"
+      file: "lean/GrainFanoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.grain_preservation_inner_SC1"
+      file: "lean/GrainFanoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.grain_preservation_left_SC1"
+      file: "lean/GrainFanoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.fanout_inflation_lower_bound_BUG1"
+      file: "lean/GrainFanoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.semijoin_squash_repair_exact_SC2"
+      file: "lean/GrainFanoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.leftPreagg_repair_unconditional_SC2"
+      file: "lean/GrainFanoutAlgebra.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.transitive_two_hop_fanout_ge_two"
+      file: "lean/GrainFanoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.leftJoin_strict_where_equals_inner"
+      file: "lean/NullAndJoinRewrites.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.leftJoin_where_pushdown_SC3"
+      file: "lean/NullAndJoinRewrites.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.leftJoin_strict_where_drops_unmatched_BUG2"
+      file: "lean/NullAndJoinRewrites.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.notIn_null_poison_BUG3"
+      file: "lean/NullAndJoinRewrites.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.notIn_ind3_eq_notExists_iff_notNull"
+      file: "lean/NullAndJoinRewrites.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.countStar_eq_countCol_iff_notNull"
+      file: "lean/NullAndJoinRewrites.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.joinMult_null_key_zero"
+      file: "lean/NullAndJoinRewrites.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.rewriteTrace_preserves_facts"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.rewriteStep_equiv_dropDistinct"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.avg_drift_factorization"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.avg_of_avgs_exact_iff_SC5"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.avg_of_avgs_drift_BUG5"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.order_limit_unique_tiebreaker_eq"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.order_limit_nonunique_ambiguous"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.evalInnerJoinSum_refines_double_sum"
+      file: "lean/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "SQLCert.evalLeftPreaggSum_refines_base"
+      file: "lean/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited headline theorems in lean/Challenge.lean are 100% Pure-Init Lean 4.37.0
+    (0 Mathlib, 0 sorryAx, 0 Classical.choice, 0 native_decide, 0 grind), with 11 zero-axiom
+    theorems, 16 propext-only theorems, and 1 theorem in {propext, Quot.sound} in the untouched
+    published v1.0.0 proof modules. Bounded-K ad-hoc SQL equivalence checking and symbolic
+    anti-vacuity / negation checks are verified separately by Z3 (29/29 in
+    proofs/symbolic/verify_sqlcert_z3.py), while 35/35 4-way bit-exact golden vectors, C++20 /
+    AVX-512F throughput benchmarks, GrainTraps auto-repair, and 12/12 red-team fail-closed checks
+    in bench/ are separately SHA-256 pinned and not claimed as Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (25 jobs, 0 sorry, 0 warnings),
+    strict Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems <= {propext,
+    Quot.sound}, 0 Classical.choice), isolated temp-file T2-HN1 axiom-pollution rejection test
+    (custom axiom fails lake env lean with rc=1), 10/10 failing negative controls (lean/neg/),
+    35/35 4-way golden vectors, CPU-only pytest suite (0 B GPU), and agy-verify publish-audit
+    --paranoid --palomar-ready --check-ux passing all 5 kernels (lean-kernel-challenge,
+    leanchecker-paranoid, nanoda_bin, con-leche, con-ron).
+
+alignment:
+  namespace: "SQLCert"
+  statements:
+    - source: "Paper Module 1 (Bag-Semiring U-Expressions, Kleene 3VL & Superkey DISTINCT Elimination SC4 / BUG4)"
+      lean: "SQLCert.{Val3.kNot_kAnd,Val3.ind3_kAnd,squash_mul,distinct_elim_under_key_SC4,distinct_drop_fails_without_key_BUG4}"
+      file: "lean/UExprCore.lean"
+      status: "Proved"
+    - source: "Paper Module 2 (Grain Preservation SC1, Fan-Out Lower Bound BUG1, Certified Squash Repair SC2 & 2-Hop Blowup)"
+      lean: "SQLCert.{joinedSumMeasure_eq_double_sum,grain_preservation_inner_SC1,grain_preservation_left_SC1,fanout_inflation_lower_bound_BUG1,semijoin_squash_repair_exact_SC2,leftPreagg_repair_unconditional_SC2,transitive_two_hop_fanout_ge_two}"
+      file: "lean/GrainFanoutAlgebra.lean"
+      status: "Proved"
+    - source: "Paper Module 3 (LEFT JOIN Pushdown SC3 / BUG2, NOT IN vs NOT EXISTS BUG3, COUNT & NULL = NULL)"
+      lean: "SQLCert.{leftJoin_strict_where_equals_inner,leftJoin_where_pushdown_SC3,leftJoin_strict_where_drops_unmatched_BUG2,notIn_null_poison_BUG3,notIn_ind3_eq_notExists_iff_notNull,countStar_eq_countCol_iff_notNull,joinMult_null_key_zero}"
+      file: "lean/NullAndJoinRewrites.lean"
+      status: "Proved"
+    - source: "Paper Module 4 (Contextual EqSat-AI Soundness, Exact AVG Decomposition SC5 / BUG5 & ORDER BY ... LIMIT)"
+      lean: "SQLCert.{rewriteTrace_preserves_facts,rewriteStep_equiv_dropDistinct,avg_drift_factorization,avg_of_avgs_exact_iff_SC5,avg_of_avgs_drift_BUG5,order_limit_unique_tiebreaker_eq,order_limit_nonunique_ambiguous}"
+      file: "lean/EqSatAIAndAggOrder.lean"
+      status: "Proved"
+    - source: "Paper Module 5 (Executable Finite-Relation Oracle Refinement)"
+      lean: "SQLCert.{evalInnerJoinSum_refines_double_sum,evalLeftPreaggSum_refines_base}"
+      file: "lean/InhabitationAndRefinement.lean"
+      status: "Proved"
